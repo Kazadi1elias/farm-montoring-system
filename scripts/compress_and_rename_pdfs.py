@@ -26,12 +26,12 @@ except ImportError:
 # Progressively more aggressive image recompression settings, tried in order
 # until the output drops below the target size.
 COMPRESSION_ATTEMPTS = [
-    {"dpi_threshold": 150, "dpi_target": 150, "quality": 80},
-    {"dpi_threshold": 120, "dpi_target": 120, "quality": 70},
-    {"dpi_threshold": 100, "dpi_target": 100, "quality": 60},
-    {"dpi_threshold": 96, "dpi_target": 96, "quality": 50},
-    {"dpi_threshold": 72, "dpi_target": 72, "quality": 40},
-    {"dpi_threshold": 72, "dpi_target": 72, "quality": 25},
+    {"dpi_threshold": 200, "dpi_target": 150, "quality": 80},
+    {"dpi_threshold": 160, "dpi_target": 120, "quality": 70},
+    {"dpi_threshold": 130, "dpi_target": 100, "quality": 60},
+    {"dpi_threshold": 110, "dpi_target": 96, "quality": 50},
+    {"dpi_threshold": 90, "dpi_target": 72, "quality": 40},
+    {"dpi_threshold": 80, "dpi_target": 71, "quality": 25},
 ]
 
 NAME_PATTERN = re.compile(r"^(?P<id>[^_]+)_(?P<rest>.+)$")
