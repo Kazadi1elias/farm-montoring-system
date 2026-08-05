@@ -24,13 +24,18 @@ public class TaskItem
     public string OtherComments { get; set; } = "";
     public bool IsClosed { get; set; }
 
-    public double AgeInHours => (DateTime.Now - DateTimeInitiated).TotalHours;
+    // Age is measured from when the item was assigned, not when it was initiated.
+    // Unassigned items (DateAssigned == null) have no age yet.
+    public double AgeInHours => DateAssigned is { } assigned ? (DateTime.Now - assigned).TotalHours : 0;
 
     public string AgeDisplay
     {
         get
         {
-            var span = DateTime.Now - DateTimeInitiated;
+            if (DateAssigned is not { } assigned)
+                return "—";
+
+            var span = DateTime.Now - assigned;
             if (span.TotalDays >= 1)
                 return $"{(int)span.TotalDays}d";
             if (span.TotalHours >= 1)
@@ -43,6 +48,8 @@ public class TaskItem
     {
         get
         {
+            if (DateAssigned is null) return AgeBucket.Normal;
+
             var days = AgeInHours / 24.0;
             if (days >= 3) return AgeBucket.Critical;
             if (days >= 1) return AgeBucket.Warning;
