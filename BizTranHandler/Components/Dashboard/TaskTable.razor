@@ -1,63 +1,73 @@
 @inject NavigationManager NavigationManager
 
-@if (!Items.Any())
-{
-    <div class="empty-state">No items match the current filters.</div>
-}
-else
-{
-    <div class="task-table-wrapper">
-        <table class="table task-table">
-            <thead>
-                <tr>
-                    <th>Category</th>
-                    <th>Initiator</th>
-                    <th>Overall Business Process</th>
-                    <th>Business Process Name</th>
-                    <th>Responsible Person</th>
-                    <th>Company</th>
-                    <th>Date Initiated</th>
-                    <th>Date Assigned</th>
-                    <th>Age</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Items)
+<RadzenDataGrid AllowAlternatingRows="true" AllowColumnPicking="true" AllowColumnResize="true"
+                AllowFiltering="true" AllowPaging="true" PageSize="20" AllowSorting="true"
+                Data="@Items" TItem="TaskItem" ColumnWidth="160px"
+                EmptyText="No items match the current filters." RowRender="@OnRowRender">
+    <Columns>
+        <RadzenDataGridColumn TItem="TaskItem" Property="Category" Title="Category" Width="130px">
+            <Template Context="item">
+                <span class="badge cat-badge @CategoryMeta.CssClass(item.Category)">@CategoryMeta.Label(item.Category)</span>
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="TaskItem" Property="Initiator" Title="Initiator" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="OverallBusinessProcess" Title="Overall Business Process" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="BusinessProcessName" Title="Business Process Name" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="ResponsiblePerson" Title="Responsible Person" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="Company" Title="Company" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="DateTimeInitiated" Title="Date Initiated" Width="150px">
+            <Template Context="item">
+                @String.Format("{0:yyyy-MM-dd HH:mm}", item.DateTimeInitiated)
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="TaskItem" Property="DateAssigned" Title="Date Assigned" Width="150px">
+            <Template Context="item">
+                @(item.DateAssigned.HasValue ? String.Format("{0:yyyy-MM-dd HH:mm}", item.DateAssigned) : "—")
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="TaskItem" Property="AgeInHours" Title="Age" Filterable="false" Width="90px">
+            <Template Context="item">
+                <span class="age-cell">@item.AgeDisplay</span>
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="TaskItem" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="90px" Title="Actions">
+            <Template Context="item">
+                @if (CategoryMeta.IsEditable(item.Category))
                 {
-                    <tr class="@RowCssClass(item)">
-                        <td><span class="badge cat-badge @CategoryMeta.CssClass(item.Category)">@CategoryMeta.Label(item.Category)</span></td>
-                        <td>@item.Initiator</td>
-                        <td>@item.OverallBusinessProcess</td>
-                        <td>@item.BusinessProcessName</td>
-                        <td>@item.ResponsiblePerson</td>
-                        <td>@item.Company</td>
-                        <td>@item.DateTimeInitiated.ToString("yyyy-MM-dd HH:mm")</td>
-                        <td>@(item.DateAssigned?.ToString("yyyy-MM-dd HH:mm") ?? "—")</td>
-                        <td class="age-cell">@item.AgeDisplay</td>
-                        <td>
-                            @if (CategoryMeta.IsEditable(item.Category))
-                            {
-                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => EditItem(item)">Edit</button>
-                            }
-                        </td>
-                    </tr>
+                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Size="ButtonSize.Medium"
+                                  Click="@(() => EditItem(item))" />
                 }
-            </tbody>
-        </table>
-    </div>
-}
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
 
 @code {
     [Parameter, EditorRequired]
     public IReadOnlyList<TaskItem> Items { get; set; } = Array.Empty<TaskItem>();
 
-    private static string RowCssClass(TaskItem item) => item.AgeBucket switch
+    // Radzen's own row markup hardcodes the "class" attribute, so a splatted
+    // class from RowRender never merges in, and each <td> has its own opaque
+    // background that paints over a plain background-color on the <tr>.
+    // Instead we stamp a marker custom-property onto the row's style (which
+    // does merge) and let a CSS attribute-selector in app.css apply the tint
+    // to the cells - see ".rz-data-row[style*='--age-tint: ...']" there.
+    private void OnRowRender(RowRenderEventArgs<TaskItem> args)
     {
-        AgeBucket.Critical => "age-critical",
-        AgeBucket.Warning => "age-warning",
-        _ => ""
-    };
+        if (args.Data is null) return;
+
+        var tint = args.Data.AgeBucket switch
+        {
+            AgeBucket.Critical => "critical",
+            AgeBucket.Warning => "warning",
+            _ => ""
+        };
+
+        if (!string.IsNullOrEmpty(tint))
+        {
+            args.Attributes["style"] = $"--age-tint: {tint};";
+        }
+    }
 
     private void EditItem(TaskItem item)
     {

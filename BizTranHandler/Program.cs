@@ -1,5 +1,6 @@
 using BizTranHandler.Components;
 using BizTranHandler.Services;
+using Radzen;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddSingleton<DummyDataService>();
+builder.Services.AddRadzenComponents();
 
 var app = builder.Build();
 
