@@ -1,0 +1,26 @@
+<div class="summary-card @CategoryMeta.CssClass(Category) @(IsActive ? "active" : "")"
+     role="button" tabindex="0"
+     @onclick="() => OnCardClick.InvokeAsync(Category)">
+    <div class="summary-card-top">
+        <span class="summary-card-label">@CategoryMeta.Label(Category)</span>
+        @if (CategoryMeta.IsSuspended(Category))
+        {
+            <span class="suspended-badge">Suspended</span>
+        }
+    </div>
+    <div class="summary-card-count">@Count</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public TaskCategory Category { get; set; }
+
+    [Parameter]
+    public int Count { get; set; }
+
+    [Parameter]
+    public bool IsActive { get; set; }
+
+    [Parameter]
+    public EventCallback<TaskCategory> OnCardClick { get; set; }
+}

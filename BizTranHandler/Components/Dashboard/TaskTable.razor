@@ -1,0 +1,50 @@
+@if (!Items.Any())
+{
+    <div class="empty-state">No items match the current filters.</div>
+}
+else
+{
+    <div class="task-table-wrapper">
+        <table class="table task-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Initiator</th>
+                    <th>Overall Business Process</th>
+                    <th>Business Process Name</th>
+                    <th>Responsible Person</th>
+                    <th>Company</th>
+                    <th>Date Initiated</th>
+                    <th>Age</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Items)
+                {
+                    <tr class="@RowCssClass(item)">
+                        <td><span class="badge cat-badge @CategoryMeta.CssClass(item.Category)">@CategoryMeta.Label(item.Category)</span></td>
+                        <td>@item.Initiator</td>
+                        <td>@item.OverallBusinessProcess</td>
+                        <td>@item.BusinessProcessName</td>
+                        <td>@item.ResponsiblePerson</td>
+                        <td>@item.Company</td>
+                        <td>@item.DateTimeInitiated.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="age-cell">@item.AgeDisplay</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TaskItem> Items { get; set; } = Array.Empty<TaskItem>();
+
+    private static string RowCssClass(TaskItem item) => item.AgeBucket switch
+    {
+        AgeBucket.Critical => "age-critical",
+        AgeBucket.Warning => "age-warning",
+        _ => ""
+    };
+}

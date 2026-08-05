@@ -1,0 +1,118 @@
+@page "/"
+@inject DummyDataService DataService
+
+<PageTitle>BizTranHandler - Dashboard</PageTitle>
+
+<h1 class="page-title">Unified Task Dashboard</h1>
+
+<div class="summary-row">
+    <div class="summary-card all-pill @(SelectedCategory is null ? "active" : "")"
+         role="button" tabindex="0"
+         @onclick="() => SelectCategory(null)">
+        <div class="summary-card-top">
+            <span class="summary-card-label">All</span>
+        </div>
+        <div class="summary-card-count">@_allItems.Count</div>
+    </div>
+
+    @foreach (var category in CategoryMeta.All)
+    {
+        <SummaryCard Category="category"
+                     Count="CountFor(category)"
+                     IsActive="SelectedCategory == category"
+                     OnCardClick="OnSummaryCardClick" />
+    }
+</div>
+
+<div class="toolbar">
+    <input type="search" class="form-control toolbar-search" placeholder="Search initiator, responsible, company, process..."
+           value="@SearchText" @oninput="OnSearchInput" />
+
+    <div class="form-check form-switch toolbar-toggle">
+        <input class="form-check-input" type="checkbox" role="switch" id="myItemsToggle"
+               checked="@MyItemsOnly" @onchange="OnMyItemsToggle" />
+        <label class="form-check-label" for="myItemsToggle">My items (@CurrentUser)</label>
+    </div>
+
+    <button class="btn btn-outline-secondary toolbar-sort" @onclick="ToggleSort">
+        Sort: @(SortNewestFirst ? "Newest first" : "Oldest first")
+    </button>
+</div>
+
+<TaskTable Items="FilteredItems" />
+
+@code {
+    private const string CurrentUser = "M. Phiri";
+
+    private List<TaskItem> _allItems = new();
+    private TaskCategory? SelectedCategory;
+    private string SearchText = "";
+    private bool MyItemsOnly;
+    private bool SortNewestFirst;
+
+    protected override void OnInitialized()
+    {
+        _allItems = DataService.GetAll().ToList();
+    }
+
+    private int CountFor(TaskCategory category) => _allItems.Count(i => i.Category == category);
+
+    private void SelectCategory(TaskCategory? category)
+    {
+        SelectedCategory = SelectedCategory == category ? null : category;
+    }
+
+    private void OnSummaryCardClick(TaskCategory category) => SelectCategory(category);
+
+    private void OnSearchInput(ChangeEventArgs e)
+    {
+        SearchText = e.Value?.ToString() ?? "";
+    }
+
+    private void OnMyItemsToggle(ChangeEventArgs e)
+    {
+        MyItemsOnly = e.Value is bool b && b;
+    }
+
+    private void ToggleSort()
+    {
+        SortNewestFirst = !SortNewestFirst;
+    }
+
+    private IReadOnlyList<TaskItem> FilteredItems
+    {
+        get
+        {
+            IEnumerable<TaskItem> query = _allItems;
+
+            if (SelectedCategory is not null)
+            {
+                query = query.Where(i => i.Category == SelectedCategory);
+            }
+
+            if (MyItemsOnly)
+            {
+                query = query.Where(i => i.ResponsiblePerson == CurrentUser);
+            }
+
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                var term = SearchText.Trim();
+                query = query.Where(i =>
+                    Contains(i.Initiator, term) ||
+                    Contains(i.ResponsiblePerson, term) ||
+                    Contains(i.Company, term) ||
+                    Contains(i.OverallBusinessProcess, term));
+            }
+
+            query = SortNewestFirst
+                ? query.OrderByDescending(i => i.DateTimeInitiated)
+                : query.OrderBy(i => i.DateTimeInitiated);
+
+            return query.ToList();
+        }
+    }
+
+    private static bool Contains(string source, string term) =>
+        source.Contains(term, StringComparison.OrdinalIgnoreCase);
+}
