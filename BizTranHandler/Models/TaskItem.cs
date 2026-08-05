@@ -20,6 +20,10 @@ public class TaskItem
     public DateTime DateTimeInitiated { get; init; }
     public DateTime? DateAssigned { get; init; }
 
+    public string ResolutionComments { get; set; } = "";
+    public string OtherComments { get; set; } = "";
+    public bool IsClosed { get; set; }
+
     public double AgeInHours => (DateTime.Now - DateTimeInitiated).TotalHours;
 
     public string AgeDisplay

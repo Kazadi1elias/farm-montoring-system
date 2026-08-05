@@ -28,4 +28,18 @@ public static class CategoryMeta
 
     public static bool IsSuspended(TaskCategory category) =>
         category is TaskCategory.SuspendedCR or TaskCategory.SuspendedErrors;
+
+    // WHelp resolves on its own and never needs a manual close; suspended items
+    // are handled elsewhere. Only these three are user-closeable from the dashboard.
+    public static bool IsEditable(TaskCategory category) =>
+        category is TaskCategory.CR or TaskCategory.Errors or TaskCategory.Tasks;
+
+    // Mirrors the two real SQL tables (BusinessTransactions / OtherTransactions) so the
+    // close page knows which table a given category's row would need to be updated in.
+    public static string TableName(TaskCategory category) => category switch
+    {
+        TaskCategory.CR => "BusinessTransactions",
+        TaskCategory.SuspendedCR => "BusinessTransactions",
+        _ => "OtherTransactions"
+    };
 }

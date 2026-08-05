@@ -1,0 +1,98 @@
+@page "/close-transaction/{Id:guid}/{TaskType}"
+@inject DummyDataService DataService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Close Transaction</PageTitle>
+
+<h3>Close Transaction</h3>
+<p class="text-muted">
+    Category: <span class="badge cat-badge @CategoryMeta.CssClass(Category)">@CategoryMeta.Label(Category)</span>
+    &nbsp;&middot;&nbsp; Table: <strong>@CategoryMeta.TableName(Category)</strong>
+</p>
+<hr />
+
+@if (_item is null)
+{
+    <div class="alert alert-warning">Transaction not found.</div>
+}
+else
+{
+    <form>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="control-label">ID</label>
+                    <input disabled class="form-control" value="@_item.Id" />
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label">Business Process Name</label>
+                    <input disabled class="form-control" value="@_item.BusinessProcessName" />
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label">Resolution Comments</label>
+                    <select @bind="_resolutionComments" class="form-control">
+                        <option value="">--Select Resolution Comments--</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Suspended">Suspended</option>
+                        <option value="Ready For Hire - Issue">Ready For Hire - Issue</option>
+                        <option value="Onboarding Message">Onboarding Message</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <br />
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="control-label">Other Comments</label>
+                    <input class="form-control" @bind="_otherComments" />
+                </div>
+            </div>
+        </div>
+        <br />
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <button type="button" class="btn btn-primary" @onclick="CloseItem">Close</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [Parameter]
+    public string TaskType { get; set; } = "";
+
+    private TaskCategory Category => Enum.TryParse<TaskCategory>(TaskType, out var category) ? category : default;
+
+    private TaskItem? _item;
+    private string _resolutionComments = "";
+    private string _otherComments = "";
+
+    protected override void OnInitialized()
+    {
+        _item = DataService.GetById(Id);
+        if (_item is not null)
+        {
+            _resolutionComments = _item.ResolutionComments;
+            _otherComments = _item.OtherComments;
+        }
+    }
+
+    private void CloseItem()
+    {
+        DataService.CloseItem(Id, _resolutionComments, _otherComments);
+        NavigationManager.NavigateTo("/");
+    }
+
+    private void Cancel() => NavigationManager.NavigateTo("/");
+}

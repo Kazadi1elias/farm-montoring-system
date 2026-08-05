@@ -31,6 +31,18 @@ public class DummyDataService
 
     public IReadOnlyList<TaskItem> GetAll() => _items;
 
+    public TaskItem? GetById(Guid id) => _items.FirstOrDefault(i => i.Id == id);
+
+    public void CloseItem(Guid id, string resolutionComments, string otherComments)
+    {
+        var item = GetById(id);
+        if (item is null) return;
+
+        item.ResolutionComments = resolutionComments;
+        item.OtherComments = otherComments;
+        item.IsClosed = true;
+    }
+
     private static List<TaskItem> GenerateItems(int count)
     {
         var random = new Random();

@@ -52,7 +52,7 @@
 
     protected override void OnInitialized()
     {
-        _allItems = DataService.GetAll().ToList();
+        _allItems = DataService.GetAll().Where(i => !i.IsClosed).ToList();
     }
 
     private int CountFor(TaskCategory category) => _allItems.Count(i => i.Category == category);

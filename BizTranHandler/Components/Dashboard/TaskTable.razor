@@ -1,3 +1,5 @@
+@inject NavigationManager NavigationManager
+
 @if (!Items.Any())
 {
     <div class="empty-state">No items match the current filters.</div>
@@ -16,6 +18,7 @@ else
                     <th>Company</th>
                     <th>Date Initiated</th>
                     <th>Age</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -30,6 +33,12 @@ else
                         <td>@item.Company</td>
                         <td>@item.DateTimeInitiated.ToString("yyyy-MM-dd HH:mm")</td>
                         <td class="age-cell">@item.AgeDisplay</td>
+                        <td>
+                            @if (CategoryMeta.IsEditable(item.Category))
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => EditItem(item)">Edit</button>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -47,4 +56,9 @@ else
         AgeBucket.Warning => "age-warning",
         _ => ""
     };
+
+    private void EditItem(TaskItem item)
+    {
+        NavigationManager.NavigateTo($"/close-transaction/{item.Id}/{item.Category}");
+    }
 }
